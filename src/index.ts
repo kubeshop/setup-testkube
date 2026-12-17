@@ -40,12 +40,10 @@ const params: Params = {
 };
 
 // The latest release is looked up on api.github.com. Authenticated requests get a much higher rate limit than the
-// unauthenticated ones, which runners sharing an IP address use up quickly. The token is sent only when the workflow
-// runs on github.com, since a GitHub Enterprise Server token isn't valid there.
-const isGitHubDotCom = (process.env.GITHUB_SERVER_URL || "https://github.com") === "https://github.com";
-const githubAuth = params.githubToken && isGitHubDotCom ? `Bearer ${params.githubToken}` : undefined;
-const githubApiHeaders: Record<string, string> =
-  params.githubToken && isGitHubDotCom ? { authorization: `Bearer ${params.githubToken}` } : {};
+// unauthenticated ones, which runners sharing an IP address use up quickly. The input defaults to the workflow token
+// only on github.com, so a GitHub Enterprise Server token isn't sent there, but an explicit token is always used.
+const githubAuth = params.githubToken ? `Bearer ${params.githubToken}` : undefined;
+const githubApiHeaders: Record<string, string> = githubAuth ? { authorization: githubAuth } : {};
 
 const mode = params.organization || params.environment || params.token ? "cloud" : "kubectl";
 if (mode === "cloud") {

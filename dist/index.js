@@ -34975,11 +34975,10 @@ const params = {
     githubToken: (0,_actions_core__WEBPACK_IMPORTED_MODULE_5__/* .getInput */ .Np)("github-token"),
 };
 // The latest release is looked up on api.github.com. Authenticated requests get a much higher rate limit than the
-// unauthenticated ones, which runners sharing an IP address use up quickly. The token is sent only when the workflow
-// runs on github.com, since a GitHub Enterprise Server token isn't valid there.
-const isGitHubDotCom = (process.env.GITHUB_SERVER_URL || "https://github.com") === "https://github.com";
-const githubAuth = params.githubToken && isGitHubDotCom ? `Bearer ${params.githubToken}` : undefined;
-const githubApiHeaders = params.githubToken && isGitHubDotCom ? { authorization: `Bearer ${params.githubToken}` } : {};
+// unauthenticated ones, which runners sharing an IP address use up quickly. The input defaults to the workflow token
+// only on github.com, so a GitHub Enterprise Server token isn't sent there, but an explicit token is always used.
+const githubAuth = params.githubToken ? `Bearer ${params.githubToken}` : undefined;
+const githubApiHeaders = githubAuth ? { authorization: githubAuth } : {};
 const mode = params.organization || params.environment || params.token ? "cloud" : "kubectl";
 if (mode === "cloud") {
     process.stdout.write(`Detected mode: cloud connection.\n`);
